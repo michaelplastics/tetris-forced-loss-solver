@@ -1,3 +1,5 @@
-tetris_doom
-doom2
+bin/
 *.o
+cert.bin
+book.txt
+.DS_Store

@@ -4,7 +4,34 @@
 // Stores only player-to-move positions (queue full), canonicalised under left-right
 // mirror (S<->Z, J<->L), in an open-addressing table; successors are recomputed on
 // every sweep instead of being stored. Survival forever = root in greatest fixed point.
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <bitset>
+#include <chrono>
+#include <climits>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <numeric>
+#include <queue>
+#include <random>
+#include <set>
+#include <string>
+#include <thread>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>  // standard headers (bits/stdc++.h is GCC-only; Apple clang lacks it)
 using namespace std;
 typedef unsigned long long u64;
 int W, H, K; bool HOLD;
