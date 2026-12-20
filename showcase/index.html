@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surviving the 435-piece sequence</title>
+<meta name="claude:search" content="An interactive Tetris replay showing a placement line that survives all 435 pieces of an S/Z piece sequence published as a forced loss on a 10 by 20 board. Play, pause, step and scrub through every piece, jump to each block, and watch the moment the player escapes the intended padded board. Looks like a Tetris well beside a playback console with a block timeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111418);--ink:light-dark(#14161a,#eef0f3);--mut:light-dark(#5b6270,#a3aab6);--well:light-dark(#1b1f27,#05070a);--grid:light-dark(#262b35,#151a22);--s:#3b7bea;--z:#e5483a;--hi:#ffd23f;--line:light-dark(#e3e5ea,#2a2f38);--card:light-dark(#f4f5f7,#191d23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.6vw,48px)/1.05 Rubik,Inter,sans-serif;margin:0 0 10px}
+h2{font:500 22px/1.2 Rubik,Inter,sans-serif;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mut);font-size:17px}
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:20px}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}
+.wellbox{background:var(--well);border-radius:14px;padding:12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.55)}
+svg{display:block;width:100%;height:auto}
+.read{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-bottom:14px}
+.big{font:700 44px/1 Rubik,Inter,sans-serif}
+.big small{font:500 18px Inter,sans-serif;color:var(--mut)}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:600;font-size:14px}
+.tag.ok{background:var(--card);color:var(--mut)}
+.tag.dev{background:var(--hi);color:#1b1500}
+.tag.end{background:#1f9d55;color:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+button{font:600 15px Inter,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mut)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.esc{background:var(--hi);color:#1b1500;border-color:var(--hi)}
+label{font-size:14px;color:var(--mut)}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.row label{flex:none}
+.blocks{display:flex;gap:3px;margin:14px 0 4px;height:46px}
+.blocks button{flex:var(--n) 1 0;min-width:22px;padding:0;border:0;border-radius:6px;color:#fff;font-size:12px;opacity:.55;position:relative}
+.blocks button.on{opacity:1;outline:3px solid var(--hi);outline-offset:1px}
+.blocks button.S{background:var(--s)}.blocks button.Z{background:var(--z)}
+.bl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.note{background:var(--card);border-radius:12px;padding:16px 18px;margin-top:18px}
+.note p:last-child{margin:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:8px}
+.facts div{border-top:2px solid var(--line);padding-top:10px}
+.facts b{display:block;font:700 26px/1.1 Rubik,Inter,sans-serif}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Surviving the 435-piece “forced loss”</h1>
+<p class="lede">Gehnen and Venier (FUN 2024, Theorem 14) state that this S/Z sequence forces every player to lose on an empty 10 × 20 board. Below, one player places all 435 pieces and never tops out. The rules are the paper's: pick a rotation and column, drop straight down, and lose if a cell lands above row 20.</p>
+
+<div class="main">
+  <div class="wellbox"><svg id="well" viewBox="0 0 200 400" role="img" aria-label="Tetris well, 10 columns by 20 rows"></svg></div>
+
+  <div>
+    <div class="read">
+      <div class="big"><span id="num">0</span><small> / 435 pieces</small></div>
+      <div><div id="blk" style="font-weight:600"></div><div id="lines" style="color:var(--mut);font-size:14px"></div></div>
+    </div>
+    <div id="status"></div>
+
+    <div class="ctl">
+      <button id="back" aria-label="Previous piece">◀</button>
+      <button id="play" class="pri">Play</button>
+      <button id="fwd" aria-label="Next piece">▶</button>
+      <button id="toEsc" class="esc">Jump to the escape (piece 416)</button>
+      <button id="toEnd">Final board</button>
+    </div>
+    <div class="row"><label for="scrub">Piece</label><input id="scrub" type="range" min="0" max="435" value="0"></div>
+    <div class="row"><label for="speed">Speed</label><input id="speed" type="range" min="1" max="60" value="12"></div>
+
+    <div class="blocks" id="blocks" aria-label="Blocks of the sequence"></div>
+    <div class="bl"><span>Block sizes in pieces (S blue, Z red)</span><span>click a block to jump</span></div>
+
+    <div class="note" id="explain"></div>
+  </div>
+</div>
+</div></header>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2>What the replay shows</h2>
+<div class="facts">
+  <div><b>8 of 10 blocks</b>The player plays exactly as the paper intends: every piece upright in the lowest two-column lane. Each block ends on the paper's padded board.</div>
+  <div><b>Piece 416</b>In block 9 (15 S), the first S goes in flat, and later S pieces straddle lanes. The paper's analysis assumes this costs two rows for good.</div>
+  <div><b>11 boards</b>That many distinct boards survive the last piece, out of all possible play from the 8-wave board (exhaustive search).</div>
+  <div><b>S²¹ Z⁵</b>The shortest fix found for the last two blocks: from the 8-wave board, 21 S then 5 Z does force a loss (S¹⁵ Z⁵ does not).</div>
+</div>
+<p style="margin-top:16px;color:var(--mut);font-size:14px">The sequence is assembled from the paper: block sizes from the proof of Theorem 14 and Table 1 (ceiled), alternating types per Definition 5. Swapping which type is called S or Z mirrors the board, and the mirrored line survives too. Code and the move list: <a href="https://github.com/michaelplastics/tetris-forced-loss-solver/tree/main/verify">verify/ on GitHub</a>.</p>
+</div></section>
+
+<script>
+{
+const W=10,H=20;
+const OR={"0":["S",[[0,1],[0,2],[1,0],[1,1]]],"1":["Z",[[0,0],[0,1],[1,1],[1,2]]],"2":["S",[[0,0],[1,0],[1,1],[2,1]]],"3":["Z",[[0,1],[1,0],[1,1],[2,0]]]};
+const MV="S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08S00S02S04S06S08Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18Z10Z12Z14Z16Z18S24S00S02S03S07S08S00S05S06S08S01S03S04S06S08Z10Z12Z33Z35Z37";
+const BLOCKS=[["S",40],["Z",70],["S",65],["Z",65],["S",60],["Z",55],["S",30],["Z",30],["S",15],["Z",5]];
+const moves=[];for(let i=0;i<MV.length;i+=3)moves.push({p:MV[i],o:+MV[i+1],x:+MV[i+2]});
+const blockOf=[];BLOCKS.forEach(([t,n],b)=>{for(let k=0;k<n;k++)blockOf.push(b)});
+const starts=[];{let s=0;for(const [,n] of BLOCKS){starts.push(s);s+=n}}
+
+// simulate: grid cell = 0 empty, else 1+block index; also remember last piece cells
+const snaps=[new Int16Array(W*H)],lastCells=[[]],cleared=[0],lane=[true];
+let g=new Int16Array(W*H),lc=0;
+moves.forEach((m,i)=>{
+  const cells=OR[m.o][1];let y=H+4;
+  const hit=yy=>cells.some(([a,b])=>{const X=a+m.x,Y=b+yy;return Y<0||(Y<H&&g[Y*W+X])});
+  while(!hit(y-1))y--;
+  const placed=cells.map(([a,b])=>[a+m.x,b+y]);
+  if(placed.some(([,Y])=>Y>=H))throw new Error("top-out at "+(i+1));
+  placed.forEach(([X,Y])=>g[Y*W+X]=1+blockOf[i]);
+  const full=[];for(let r=0;r<H;r++){let f=true;for(let c=0;c<W;c++)if(!g[r*W+c])f=false;if(f)full.push(r)}
+  const ng=new Int16Array(W*H);let d=0;
+  for(let r=0;r<H;r++){if(full.includes(r))continue;for(let c=0;c<W;c++)ng[d*W+c]=g[r*W+c];d++}
+  lc+=full.length;
+  const mark=placed.filter(([,Y])=>!full.includes(Y)).map(([X,Y])=>[X,Y-full.filter(r=>r<Y).length]);
+  g=ng;snaps.push(g.slice());cleared.push(lc);
+  lastCells.push(mark);
+  lane.push(OR[m.o][1].every(([a])=>a<=1)&&m.x%2===0);
+});
+
+const svg=document.getElementById('well');
+const S=20;
+let bg='';for(let r=0;r<H;r++)for(let c=0;c<W;c++)bg+=`<rect x="${c*S+.5}" y="${(H-1-r)*S+.5}" width="${S-1}" height="${S-1}" rx="2" fill="var(--grid)"/>`;
+const bgLayer=`<g>${bg}</g>`;
+function draw(k){
+  const s=snaps[k];let out='';
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){const v=s[r*W+c];if(!v)continue;
+    const t=BLOCKS[v-1][0];out+=`<rect x="${c*S+1}" y="${(H-1-r)*S+1}" width="${S-2}" height="${S-2}" rx="3" fill="var(--${t==='S'?'s':'z'})"/>`}
+  let hl='';
+  for(const [X,Y] of lastCells[k])if(Y<H)hl+=`<rect x="${X*S+1.5}" y="${(H-1-Y)*S+1.5}" width="${S-3}" height="${S-3}" rx="3" fill="none" stroke="var(--hi)" stroke-width="3"/>`;
+  svg.innerHTML=bgLayer+out+hl;
+}
+
+const $=id=>document.getElementById(id);
+const blocksEl=$('blocks');
+blocksEl.innerHTML=BLOCKS.map(([t,n],b)=>`<button class="${t}" style="--n:${n}" data-b="${b}" aria-label="Block ${b+1}: ${t} times ${n}">${n}</button>`).join('');
+blocksEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){stop();go(starts[+b.dataset.b]+BLOCKS[+b.dataset.b][1])}});
+
+const TEXT={
+ pre:"Blocks 1 to 8: every piece goes upright into the lowest lane (a lane is a pair of columns). The paper argues this is the player's only option, and each block ends on its padded board of stacked waves.",
+ esc:"Block 9 should add a ninth wave. Instead the first S lies flat, and later S pieces are placed across lane boundaries. The paper's proof (Lemma 7, options 2 and 3) says such moves leave two rows that can never be cleared.",
+ end:"After the last Z, the player is still alive. In this model 11 distinct boards survive the full sequence, so the 435 pieces do not force a loss."};
+let k=0,timer=null;
+function go(n){
+  k=Math.max(0,Math.min(435,n));$('scrub').value=k;draw(k);$('num').textContent=k;
+  const b=k?blockOf[k-1]:0,[t,sz]=BLOCKS[b];
+  $('blk').textContent=k?`Block ${b+1} of 10: ${t} × ${sz} (piece ${k-starts[b]} of ${sz})`:'Empty board';
+  $('lines').textContent=`${cleared[k]} lines cleared`;
+  [...blocksEl.children].forEach((e,i)=>e.classList.toggle('on',k>0&&i===b));
+  let st;
+  if(k===435)st='<span class="tag end">All 435 placed, no top-out</span>';
+  else if(k>415)st=lane[k]?'<span class="tag ok">Upright in a lane</span>':'<span class="tag dev">Off-plan move: flat, or across lanes</span>';
+  else st=k?'<span class="tag ok">Follows the construction</span>':'';
+  $('status').innerHTML=st;
+  $('explain').innerHTML='<p>'+(k===435?TEXT.end:k>415?TEXT.esc:TEXT.pre)+'</p>';
+}
+function stop(){if(timer){clearInterval(timer);timer=null}$('play').textContent='Play'}
+function start(){if(k>=435)go(0);const sp=+$('speed').value;timer=setInterval(()=>{if(k>=435)return stop();go(k+1)},1000/sp);$('play').textContent='Pause'}
+$('play').addEventListener('click',()=>timer?stop():start());
+$('back').addEventListener('click',()=>{stop();go(k-1)});
+$('fwd').addEventListener('click',()=>{stop();go(k+1)});
+$('toEsc').addEventListener('click',()=>{stop();go(415);$('speed').value=3;start()});
+$('toEnd').addEventListener('click',()=>{stop();go(435)});
+$('scrub').addEventListener('input',e=>{stop();go(+e.target.value)});
+$('speed').addEventListener('input',()=>{if(timer){stop();start()}});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'){stop();go(k+1)}else if(e.key==='ArrowLeft'){stop();go(k-1)}else if(e.key===' '){e.preventDefault();timer?stop():start()}});
+go(405);
+}
+</script>
+</body>
+</html>
