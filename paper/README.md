@@ -25,5 +25,7 @@ including references, single-blind).
 - Double-check reference 17 (FUN 2026, article 32): the page range is not yet filled.
 
 ## Figures
-`figures/board_*.tex` are TikZ boards generated from `verify/line435.json`:
-`python3 paper/figures/make_boards.py` (run from the repository root).
+Fig. 1 is drawn inside `main.tex` (no separate figure files) with the
+`\tetrisboard` macro. The four `\tetrisboard{...}` lines come from
+`verify/line435.json` via `python3 paper/figures/make_boards.py` (run from the
+repository root), which writes them to `figures/boards.txt`.
