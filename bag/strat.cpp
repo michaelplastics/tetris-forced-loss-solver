@@ -6,7 +6,34 @@
 // against every allowed sequence: a machine-checked survival proof (drop-only model).
 // If it fails, we print the piece sequence that kills this rule: a candidate kill
 // to re-check with the exact solver (doom2 check).
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <bitset>
+#include <chrono>
+#include <climits>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <numeric>
+#include <queue>
+#include <random>
+#include <set>
+#include <string>
+#include <thread>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>  // standard headers (bits/stdc++.h is GCC-only; Apple clang lacks it)
 using namespace std;
 int W, H; const char* PN = "IOTSZJL";
 typedef array<uint16_t, 24> B;

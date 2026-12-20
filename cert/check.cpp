@@ -8,7 +8,34 @@
 //      with all four cells inside the 20-row well;
 //   3. every position the 7-bag can deal next after that move is listed.
 // Then the player survives every 7-bag sequence forever (hard drop only, k previews).
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <bitset>
+#include <chrono>
+#include <climits>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <numeric>
+#include <queue>
+#include <random>
+#include <set>
+#include <string>
+#include <thread>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>  // standard headers (bits/stdc++.h is GCC-only; Apple clang lacks it)
 using namespace std;
 typedef unsigned long long u64;
 const int W = 10, H = 20;

@@ -35,7 +35,34 @@
 // Board (optional, for check): env BOARD="row_top/.../row_bottom" with
 //   '#' = filled, '.' = empty, e.g. BOARD="......\n#.####" written as
 //   BOARD="....../#.####".
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <bitset>
+#include <chrono>
+#include <climits>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <numeric>
+#include <queue>
+#include <random>
+#include <set>
+#include <string>
+#include <thread>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>  // standard headers (bits/stdc++.h is GCC-only; Apple clang lacks it)
 using namespace std;
 typedef unsigned __int128 B;  // board bitset, bit (y*W + x), y=0 is the floor
 

@@ -22,7 +22,34 @@
 //
 // Build (Linux):        g++ -O3 -march=native -std=c++17 -pthread -o doom2 doom2.cpp
 // Build (Apple silicon): clang++ -O3 -mcpu=native -std=c++17 -o doom2 doom2.cpp
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <bitset>
+#include <chrono>
+#include <climits>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <numeric>
+#include <queue>
+#include <random>
+#include <set>
+#include <string>
+#include <thread>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>  // standard headers (bits/stdc++.h is GCC-only; Apple clang lacks it)
 using namespace std;
 
 static int W, H;

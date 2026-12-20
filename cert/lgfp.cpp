@@ -15,7 +15,34 @@
 // move leads to it re-chooses. When the worklist empties, the surviving nodes reachable
 // from the roots form a closed winning region: a survival certificate, written to disk
 // and re-checked by check.cpp.
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <bitset>
+#include <chrono>
+#include <climits>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <numeric>
+#include <queue>
+#include <random>
+#include <set>
+#include <string>
+#include <thread>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>  // standard headers (bits/stdc++.h is GCC-only; Apple clang lacks it)
 using namespace std;
 typedef unsigned long long u64;
 const int W = 10; int CAP = 12, K = 0, DIFF = 99; bool HOLD = false;

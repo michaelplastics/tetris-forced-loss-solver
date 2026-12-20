@@ -3,7 +3,34 @@
 // prints is a genuine survival proof (re-verified by replay at the end).
 // usage: beam <seq-string e.g. from python> <beamwidth> [outfile]
 // Sequence string over {S,Z}. Prints how far the best line got.
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <bitset>
+#include <chrono>
+#include <climits>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <numeric>
+#include <queue>
+#include <random>
+#include <set>
+#include <string>
+#include <thread>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>  // standard headers (bits/stdc++.h is GCC-only; Apple clang lacks it)
 using namespace std;
 const int W = 10, H = 20;
 typedef array<uint16_t, H> Board;
