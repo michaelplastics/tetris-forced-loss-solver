@@ -153,3 +153,12 @@ BOARD=$(python3 verify/waves.py 8) ./doom2 check 10 20 drop SSSSSSSSSSSSSSSSSSSS
 So, in these wells and this model, the minimum previews needed with hold are exactly 2 for 4x4 and exactly 1 for 4x5.
 Without hold, 4x4 is unwinnable at any preview.
 10x20 is far beyond exact reach. The only known bound there is the Hard Drop 140-block loop: hold plus 3 to 5 previews suffices.
+
+## Certificate search for 10x20 survival (prototype, round 9)
+- `cert/lgfp.cpp K [hold] CAP [DIFF]`: on-the-fly greatest-fixed-point search for a closed winning region.
+  - Game: 7-bag, K previews, optional hold, hard drop, exact boards capped at CAP rows.
+  - Move order: reuse first, then a board score.
+  - On success it writes `cert.bin`.
+- `cert/check.cpp cert.bin`: independent checker against a real 10x20 well. It uses separate rotation tables and a cell-by-cell drop.
+
+Status: over unrestricted boards, with hold and 0 previews, the region did not close within 8M positions at caps of 5 to 7 rows, nor within 9.8M at 12 rows. Next step is a structured domain: 9 hole-free columns plus a well, as in tetris-killer. See the design doc linked from the project.
