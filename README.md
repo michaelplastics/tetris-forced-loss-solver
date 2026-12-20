@@ -117,6 +117,8 @@ Also machine-checked (exact, exhaustive):
 - From the 7-wave board, Z^30 then S^21 Z^5 kills. After Z^30 alone, 21,491 boards survive, so iteration 8 does not force the 8th wave either. The deviating boards just die later.
 - From the 6-wave board the exact frontier exceeds 19 million boards after 8 pieces, so earlier iterations can't be checked this way.
 
+**One extra piece (436 total):** appending one more S or Z (also O or T) kills all 11 surviving boards. This also holds from the 7-wave board: Z^30 S^15 Z^5 leaves 15 boards alive, and a 51st piece of either type kills all of them (exhaustive). So S^40 Z^70 S^65 Z^65 S^60 Z^55 S^30 Z^30 S^15 Z^6 (436 pieces) is a forced loss **provided the first 7 blocks really force the 7-wave board**. That part still rests on the paper's argument, which could not be checked here (the search from 6 waves exceeds 19 million boards).
+
 **What this means for the 10x20 range:** 435 is not a valid upper bound as published. Swapping the last two blocks for S^21 Z^5 gives a 441-piece sequence whose last 56 pieces are machine-checked from the 7-wave board, but the first 385 still rely on the paper's iteration argument, which failed for iterations 8 and 9. So the honest status: **lower bound 40 (proven here); no machine-verified upper bound yet.** Burgiel's older 69,600 bound uses a different argument and was not checked here.
 
 Reproduce a step with the main solver:
