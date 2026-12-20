@@ -174,6 +174,34 @@ int main(int argc, char** argv) {
   for (int a = 0; a < 7; a++) { bool w = win(empty, 7, a, false, 127 & ~(1 << a), DEPTH); repaired += w;
     printf("   first piece %c: hard-drop-only 0-preview opening within %d pieces: %s\n", "IOTSZJL"[a], DEPTH, w ? "FOUND" : "none"); }
   printf("E. repair: %d of 7 first pieces have a true 0-preview opening into the region\n", repaired);
+  // G. Strict opening book check (book written by strict_open; checked here with separate code).
+  //    Each line: hold cur locked R action | board before | board after (heights then rows).
+  //    action 0 = place the current piece, 1 = swap with hold and place the held piece,
+  //    2 = store the current piece into the empty hold (the next piece is then locked).
+  if (getenv("BOOK")) {
+    struct E { int hold, cur, locked, R, act; G g, g2; }; vector<E> es; map<tuple<G,int,int,int,int>, int> have;
+    FILE* bf = fopen(getenv("BOOK"), "r"); E e;
+    auto rdG = [&](G& x) { int h; if (fscanf(bf, "%d", &h) != 1) return false; x = G{}; for (int y = 0; y < h; y++) { int r; if (fscanf(bf, "%d", &r) != 1) return false; x[y] = r; } return true; };
+    while (fscanf(bf, "%d %d %d %d %d", &e.hold, &e.cur, &e.locked, &e.R, &e.act) == 5) { if (!rdG(e.g) || !rdG(e.g2)) break; have[{e.g, e.hold, e.cur, e.locked, e.R}] = 1; es.push_back(e); }
+    fclose(bf);
+    size_t illegal = 0, open_ends = 0, slidesUsed = 0;
+    for (auto& x : es) {
+      bool legal = false; int placed = -1;
+      if (x.act == 0) placed = x.cur;
+      else if (x.act == 1 && !x.locked && x.hold != 7) placed = x.hold;
+      else if (x.act == 2 && !x.locked && x.hold == 7 && x.g2 == x.g) legal = true;
+      if (placed >= 0) { vector<G> d; hardDrops(x.g, placed, d);
+        if (binary_search(d.begin(), d.end(), x.g2)) legal = true; else if (reachTo(x.g, placed, x.g2)) { legal = true; slidesUsed++; } }
+      if (!legal) { illegal++; continue; }
+      int h2 = x.act == 0 ? x.hold : x.cur; bool lk = x.act == 2;
+      if (!lk && h2 != 7) { long k = lookup(x.g2); if (k >= 0 && inW(k, h2, x.R)) continue; }
+      for (int n = 0; n < 7; n++) if (x.R >> n & 1) { int R2 = x.R & ~(1 << n); if (!R2) R2 = 127;
+        if (!lk && h2 != 7 && OPEN.count({x.g2, min(h2, n), max(h2, n), R2})) continue;
+        if (!have.count({x.g2, h2, n, lk ? 1 : 0, R2})) open_ends++; } }
+    int startsMissing = 0; for (int a = 0; a < 7; a++) if (!have.count({G{}, 7, a, 0, 127 & ~(1 << a)})) startsMissing++;
+    printf("G. strict book: %zu positions, %zu illegal moves (%zu slides used), %zu uncovered deals, %d of 7 first pieces missing -> %s\n",
+      es.size(), illegal, slidesUsed, open_ends, startsMissing, (illegal || open_ends || startsMissing) ? "FAILED" : "STRICT 0-PREVIEW OPENING VERIFIED");
+  }
   bool ok = fails == 0 && obad == 0 && lenBad == 0;
   printf("%s\n", ok ? (strictBad == 0 ? "VERIFIED (strict 0-preview start)" : "VERIFIED (lenient start only)") : "NOT VERIFIED");
   return ok ? 0 : 2;
