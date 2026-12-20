@@ -39,7 +39,7 @@
 \fill[zred] (4,10) rectangle +(1,1);
 \fill[sgreen] (4,13) rectangle +(1,1);
 \fill[zred] (4,14) rectangle +(1,1);
-\fill[sgreen,hl] (4,16) rectangle +(1,1);
+\fill[sgreen] (4,16) rectangle +(1,1);
 \fill[sgreen] (5,0) rectangle +(1,1);
 \fill[zred] (5,3) rectangle +(1,1);
 \fill[sgreen] (5,4) rectangle +(1,1);
@@ -48,8 +48,8 @@
 \fill[zred] (5,11) rectangle +(1,1);
 \fill[sgreen] (5,12) rectangle +(1,1);
 \fill[zred] (5,15) rectangle +(1,1);
-\fill[sgreen,hl] (5,16) rectangle +(1,1);
-\fill[sgreen,hl] (5,17) rectangle +(1,1);
+\fill[sgreen] (5,16) rectangle +(1,1);
+\fill[sgreen] (5,17) rectangle +(1,1);
 \fill[sgreen] (6,1) rectangle +(1,1);
 \fill[zred] (6,2) rectangle +(1,1);
 \fill[sgreen] (6,5) rectangle +(1,1);
@@ -58,7 +58,7 @@
 \fill[zred] (6,10) rectangle +(1,1);
 \fill[sgreen] (6,13) rectangle +(1,1);
 \fill[zred] (6,14) rectangle +(1,1);
-\fill[sgreen,hl] (6,17) rectangle +(1,1);
+\fill[sgreen] (6,17) rectangle +(1,1);
 \fill[sgreen] (7,0) rectangle +(1,1);
 \fill[zred] (7,3) rectangle +(1,1);
 \fill[sgreen] (7,4) rectangle +(1,1);
@@ -83,6 +83,11 @@
 \fill[zred] (9,11) rectangle +(1,1);
 \fill[sgreen] (9,12) rectangle +(1,1);
 \fill[zred] (9,15) rectangle +(1,1);
-\draw[gray!40,very thin] (0,0) grid (10,20);
+\foreach \i in {1,...,9} \draw[gray!35,very thin] (\i,0) -- (\i,20);
+\foreach \j in {1,...,19} \draw[gray!35,very thin] (0,\j) -- (10,\j);
+\draw[black,line width=0.9pt] (4,16) rectangle +(1,1);
+\draw[black,line width=0.9pt] (5,16) rectangle +(1,1);
+\draw[black,line width=0.9pt] (5,17) rectangle +(1,1);
+\draw[black,line width=0.9pt] (6,17) rectangle +(1,1);
 \draw[thick] (0,20) -- (0,0) -- (10,0) -- (10,20);
 \end{tikzpicture}

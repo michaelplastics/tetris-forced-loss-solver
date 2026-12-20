@@ -109,6 +109,7 @@
 \fill[zred] (9,15) rectangle +(1,1);
 \fill[sgreen] (9,16) rectangle +(1,1);
 \fill[zred] (9,18) rectangle +(1,1);
-\draw[gray!40,very thin] (0,0) grid (10,20);
+\foreach \i in {1,...,9} \draw[gray!35,very thin] (\i,0) -- (\i,20);
+\foreach \j in {1,...,19} \draw[gray!35,very thin] (0,\j) -- (10,\j);
 \draw[thick] (0,20) -- (0,0) -- (10,0) -- (10,20);
 \end{tikzpicture}

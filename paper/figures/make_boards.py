@@ -21,9 +21,12 @@ def tikz(board, name, rows=H, highlight=()):
     col = {"S": "sgreen", "Z": "zred"}
     out = ["\\begin{tikzpicture}[x=2.1mm,y=2.1mm]"]
     for (x, y), p in sorted(board.items()):
-        style = col[p] + (",hl" if (x, y) in highlight else "")
-        out.append(f"\\fill[{style}] ({x},{y}) rectangle +(1,1);")
-    out.append(f"\\draw[gray!40,very thin] (0,0) grid ({W},{rows});")
+        out.append(f"\\fill[{col[p]}] ({x},{y}) rectangle +(1,1);")
+    # grid lines drawn one by one so they sit exactly on cell boundaries
+    out.append(f"\\foreach \\i in {{1,...,{W-1}}} \\draw[gray!35,very thin] (\\i,0) -- (\\i,{rows});")
+    out.append(f"\\foreach \\j in {{1,...,{rows-1}}} \\draw[gray!35,very thin] (0,\\j) -- ({W},\\j);")
+    for (x, y) in sorted(highlight):
+        out.append(f"\\draw[black,line width=0.9pt] ({x},{y}) rectangle +(1,1);")
     out.append(f"\\draw[thick] (0,{rows}) -- (0,0) -- ({W},0) -- ({W},{rows});")
     out.append("\\end{tikzpicture}")
     open(f"paper/figures/{name}.tex", "w").write("\n".join(out) + "\n")
