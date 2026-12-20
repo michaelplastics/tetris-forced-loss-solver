@@ -1,0 +1,134 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{AlgortaSimsek2019}
+Algorta, S., {\c{S}}im{\c{s}}ek, {\"O}.: The game of {T}etris in machine
+  learning. arXiv:1905.01652 (2019)
+
+\bibitem{Asif2020}
+Asif, S., Coulombe, M., Demaine, E.D., Demaine, M.L., Hesterberg, A., Lynch,
+  J., Singhal, M.: {T}etris is {NP}-hard even with {$O(1)$} rows or columns.
+  Journal of Information Processing  \textbf{28},  942--958 (2020).
+  \doi{10.2197/ipsjjip.28.942}
+
+\bibitem{BenDavid1994}
+Ben-David, S., Borodin, A., Karp, R.M., Tardos, G., Wigderson, A.: On the power
+  of randomization in on-line algorithms. Algorithmica  \textbf{11}(1),  2--14
+  (1994). \doi{10.1007/BF01294260}
+
+\bibitem{BorodinElYaniv1998}
+Borodin, A., El-Yaniv, R.: Online Computation and Competitive Analysis.
+  Cambridge University Press (1998)
+
+\bibitem{Borodin2001}
+Borodin, A., Kleinberg, J., Raghavan, P., Sudan, M., Williamson, D.P.:
+  Adversarial queuing theory. Journal of the ACM  \textbf{48}(1),  13--38
+  (2001). \doi{10.1145/363647.363659}
+
+\bibitem{Breukelaar2004}
+Breukelaar, R., Demaine, E.D., Hohenberger, S., Hoogeboom, H.J., Kosters, W.A.,
+  Liben-Nowell, D.: {T}etris is hard, even to approximate. International
+  Journal of Computational Geometry and Applications  \textbf{14}(1--2),
+  41--68 (2004). \doi{10.1142/S0218195904001354}
+
+\bibitem{Brzustowski1992}
+Brzustowski, J.: Can You Win at {T}etris? Master's thesis, University of
+  British Columbia (1992)
+
+\bibitem{Burgiel1997}
+Burgiel, H.: How to lose at {T}etris. The Mathematical Gazette
+  \textbf{81}(491),  194--200 (1997). \doi{10.2307/3619195}
+
+\bibitem{CousotCousot1977}
+Cousot, P., Cousot, R.: Abstract interpretation: A unified lattice model for
+  static analysis of programs by construction or approximation of fixpoints.
+  In: Proceedings of the 4th ACM Symposium on Principles of Programming
+  Languages (POPL). pp. 238--252 (1977). \doi{10.1145/512950.512973}
+
+\bibitem{TotalTetris2017}
+Demaine, E.D., Demaine, M.L., Eisenstat, S., Hesterberg, A., Lincoln, A.,
+  Lynch, J., Yu, Y.W.: Total {T}etris: {T}etris with monominoes, dominoes,
+  trominoes, pentominoes, \ldots. Journal of Information Processing
+  \textbf{25},  515--527 (2017). \doi{10.2197/ipsjjip.25.515}
+
+\bibitem{DemaineHL2003}
+Demaine, E.D., Hohenberger, S., Liben-Nowell, D.: {T}etris is hard, even to
+  approximate. In: Computing and Combinatorics (COCOON 2003). LNCS, vol.~2697,
+  pp. 351--363. Springer (2003). \doi{10.1007/3-540-45071-8_36}
+
+\bibitem{GehnenVenier2024}
+Gehnen, M., Venier, L.: {T}etris is not competitive. In: 12th International
+  Conference on Fun with Algorithms (FUN 2024). LIPIcs, vol.~291, pp.
+  16:1--16:16. Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik (2024).
+  \doi{10.4230/LIPIcs.FUN.2024.16}
+
+\bibitem{Hales2017}
+Hales, T., et~al.: A formal proof of the {K}epler conjecture. Forum of
+  Mathematics, Pi  \textbf{5}, ~e2 (2017). \doi{10.1017/fmp.2017.1}
+
+\bibitem{HardDropForever}
+{Hard Drop Tetris Wiki}: Playing forever; 140-block loop.
+  \url{https://harddrop.com/wiki/Playing_forever}, accessed 2026-12-20
+
+\bibitem{vandenHerik2002}
+van~den Herik, H.J., Uiterwijk, J.W.H.M., van Rijswijck, J.: Games solved: Now
+  and in the future. Artificial Intelligence  \textbf{134}(1--2),  277--311
+  (2002). \doi{10.1016/S0004-3702(01)00152-7}
+
+\bibitem{Heule2016}
+Heule, M.J.H., Kullmann, O., Marek, V.W.: Solving and verifying the {B}oolean
+  {P}ythagorean triples problem via cube-and-conquer. In: Theory and
+  Applications of Satisfiability Testing -- SAT 2016. LNCS, vol.~9710, pp.
+  228--245. Springer (2016). \doi{10.1007/978-3-319-40970-2_15}
+
+\bibitem{OnePiece2026}
+{MIT Hardness Group}, Brunner, J., Demaine, E.D., Hendrickson, D., Li, J.:
+  {T}etris is hard with just one piece type. In: 13th International Conference
+  on Fun with Algorithms (FUN 2026). LIPIcs, vol.~366. Schloss Dagstuhl --
+  Leibniz-Zentrum f{\"u}r Informatik (2026), article 32; also arXiv:2603.09958
+
+\bibitem{FewPieces2024}
+{MIT Hardness Group}, Demaine, E.D., Hall, H., Li, J.: {T}etris with few piece
+  types. In: 12th International Conference on Fun with Algorithms (FUN 2024).
+  LIPIcs, vol.~291, pp. 24:1--24:18. Schloss Dagstuhl -- Leibniz-Zentrum
+  f{\"u}r Informatik (2024). \doi{10.4230/LIPIcs.FUN.2024.24}
+
+\bibitem{TetrisKiller}
+{PabloRaigoza}: tetris-killer: a machine-checked certificate that 7-bag
+  {T}etris can be played forever with all-{T}etris line clears.
+  \url{https://github.com/PabloRaigoza/tetris-killer} (2026), certificates
+  \texttt{strategy.toc2} and \texttt{strategy\_harddrop.toc2}; accessed
+  2026-12-20
+
+\bibitem{Hatetris}
+{qntm}: {HATETRIS}. \url{https://qntm.org/hatetris} (2010), adversarial Tetris
+  variant; record attempts documented at
+  \url{https://hallofdreams.org/posts/hatetris-2}
+
+\bibitem{Racke2002}
+R{\"a}cke, H., Sohler, C., Westermann, M.: Online scheduling for sorting
+  buffers. In: Algorithms -- ESA 2002. LNCS, vol.~2461, pp. 820--832. Springer
+  (2002). \doi{10.1007/3-540-45749-6_70}
+
+\bibitem{Schaeffer2007}
+Schaeffer, J., Burch, N., Bj{\"o}rnsson, Y., Kishimoto, A., M{\"u}ller, M.,
+  Lake, R., Lu, P., Sutphen, S.: Checkers is solved. Science
+  \textbf{317}(5844),  1518--1522 (2007). \doi{10.1126/science.1144079}
+
+\bibitem{ThieryScherrer2009}
+Thiery, C., Scherrer, B.: Building controllers for {T}etris. ICGA Journal
+  \textbf{32}(1),  3--11 (2009). \doi{10.3233/ICG-2009-32102}
+
+\bibitem{Thomas1995}
+Thomas, W.: On the synthesis of strategies in infinite games. In: STACS 95.
+  LNCS, vol.~900, pp. 1--13. Springer (1995). \doi{10.1007/3-540-59042-0_57}
+
+\bibitem{Wetzler2014}
+Wetzler, N., Heule, M.J.H., Hunt, W.A.: {DRAT-trim}: Efficient checking and
+  trimming using expressive clausal proofs. In: Theory and Applications of
+  Satisfiability Testing -- SAT 2014. LNCS, vol.~8561, pp. 422--429. Springer
+  (2014). \doi{10.1007/978-3-319-09284-3_31}
+
+\end{thebibliography}

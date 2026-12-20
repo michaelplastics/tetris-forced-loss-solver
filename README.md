@@ -113,7 +113,7 @@ How it was found and checked (`python3 verify/sim435.py`):
 
 Also machine-checked (exact, exhaustive):
 - Paper's last step (Proposition 13) holds: from the 9-wave padded board, Z^5 kills and Z^4 does not.
-- From the 8-wave board, S^k Z^5 kills for k = 21, 22, 23 and k >= 25, but survives for k <= 20 and k = 24.
+- From the 8-wave board, S^k Z^5 kills for k = 16, 17, 21, 22, 23 and every k from 25 to 40 (all values tested), but survives for k <= 15, k = 18, 19, 20 and k = 24. (An earlier version of this README said "survives for k <= 20"; a full re-scan for the paper found the kills at 16 and 17.)
 - From the 7-wave board, Z^30 then S^21 Z^5 kills. After Z^30 alone, 21,491 boards survive, so iteration 8 does not force the 8th wave either. The deviating boards just die later.
 - From the 6-wave board the exact frontier exceeds 19 million boards after 8 pieces, so earlier iterations can't be checked this way.
 
