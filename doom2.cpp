@@ -18,6 +18,7 @@
 //   band   W H MODE h [THREADS]    exact adaptive game on all boards of height <= h,
 //                                  certificate at the band edge: sound lower bound
 //   sky    W H MODE [MAXR] [SECS]  full-width skyline (no-clear) game search
+//   hf     W H MODE hcap [THREADS] hole-free skyline game WITH line clears, band <= hcap
 //
 // Build (Linux):        g++ -O3 -march=native -std=c++17 -pthread -o doom2 doom2.cpp
 // Build (Apple silicon): clang++ -O3 -mcpu=native -std=c++17 -o doom2 doom2.cpp
@@ -426,6 +427,95 @@ static int cmdBand(int h, int threads) {
     return V[0];
 }
 
+// ---------------- hole-free skyline game WITH line clears ----------------
+// Restrict the player to hard drops that leave no hole. On a hole-free board the
+// column heights are the whole state, and row r is full exactly when every
+// column is taller than r, so line clears are "subtract the minimum height".
+// After clears the minimum is always 0. States with max height <= hcap form the
+// band, solved exactly by value iteration. Any other legal drop (one that makes
+// a hole, or leaves the band) scores 1 + cap2 of its heights with clears ignored
+// (sound: lower heights never hurt the skyline certificate). The result is a
+// sound lower bound in every mode, because it only restricts the player.
+static int hcapG;
+static inline uint64_t hfEnc(const int* h) { uint64_t k = 0; for (int i = 0; i < W; i++) k |= (uint64_t)h[i] << (5 * i); return k; }
+static inline void hfDec(uint64_t k, int* h) { for (int i = 0; i < W; i++) h[i] = (k >> (5 * i)) & 31; }
+static int capHeights(const int* h) {
+    int best[17]; best[0] = 0;
+    for (int e = 1; e <= W; e++) { best[e] = best[e - 1]; for (int s = e - 1; s >= 0 && e - s <= MAXLANE; s--) best[e] = max(best[e], best[s] + laneVal(e - s, h + s)); }
+    return best[W];
+}
+static int cmdHF(int hcap, int threads) {
+    auto t0 = chrono::steady_clock::now();
+    auto el = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
+    // per-piece column tops for each orientation
+    int topc[7][4][4];
+    for (int p = 0; p < 7; p++) for (int r = 0; r < 4; r++) { const Orient& o = OR[p][r]; for (int c = 0; c < o.w; c++) { int t = 0; for (int k = 0; k < o.h; k++) if (o.m[k] >> c & 1) t = k + 1; topc[p][r][c] = t; } }
+    vector<uint64_t> states; unordered_map<uint64_t, uint32_t> id;
+    { int z[16] = {0}; uint64_t k = hfEnc(z); states.push_back(k); id[k] = 0; }
+    vector<uint32_t> off, cnt, succ; vector<int16_t> fb;  // fb = best fallback value (-1 none)
+    long nPlace = 0, nHoleFree = 0;
+    for (size_t i = 0; i < states.size(); i++) {
+        int h[16]; hfDec(states[i], h);
+        for (int p = 0; p < 7; p++) {
+            off.push_back(succ.size()); uint32_t c0 = succ.size(); int best = -1;
+            int nrot = (p == 1) ? 1 : 4;
+            for (int r = 0; r < nrot; r++) {
+                const Orient& o = OR[p][r];
+                for (int x = 0; x + o.w <= W; x++) {
+                    int y = 0; for (int c = 0; c < o.w; c++) y = max(y, h[x + c] - o.bot[c]);
+                    if (y + o.h > H) continue;  // illegal: pokes out of the well
+                    nPlace++;
+                    bool holeFree = true; for (int c = 0; c < o.w; c++) if (y + o.bot[c] != h[x + c]) holeFree = false;
+                    int nh[16]; memcpy(nh, h, sizeof(int) * W);
+                    for (int c = 0; c < o.w; c++) nh[x + c] = y + topc[p][r][c];
+                    if (holeFree) {
+                        int mn = 99; for (int c = 0; c < W; c++) mn = min(mn, nh[c]);
+                        int mx = 0; for (int c = 0; c < W; c++) { nh[c] -= mn; mx = max(mx, nh[c]); }
+                        if (mx <= hcap) {
+                            nHoleFree++;
+                            uint64_t k = hfEnc(nh); auto it = id.find(k); uint32_t j;
+                            if (it == id.end()) { j = states.size(); id[k] = j; states.push_back(k); } else j = it->second;
+                            succ.push_back(j); continue;
+                        }
+                    }
+                    best = max(best, capHeights(nh));  // fallback certificate (clears ignored: sound)
+                }
+            }
+            sort(succ.begin() + c0, succ.end()); succ.erase(unique(succ.begin() + c0, succ.end()), succ.end());
+            cnt.push_back(succ.size() - c0); fb.push_back(best);
+        }
+        if ((i & 0x3FFFF) == 0x3FFFF) fprintf(stderr, "  expanded %zu / %zu [%.0fs]\n", i + 1, states.size(), el());
+    }
+    size_t N = states.size(); id.clear();
+    printf("hole-free band hcap=%d: %zu states, %zu edges, %.1f%% of drops hole-free  [%.1fs]\n", hcap, N, succ.size(), 100.0 * nHoleFree / max(1L, nPlace), el());
+    fflush(stdout);
+    vector<int16_t> V(N, 0);
+    // Gauss-Seidel value iteration from below (in place; monotone, so still a lower bound at every step)
+    for (int it = 1;; it++) {
+        atomic<long> changed{0};
+        vector<thread> th;
+        for (int t = 0; t < threads; t++) th.emplace_back([&, t] {
+            long ch = 0;
+            for (size_t i = t; i < N; i += threads) {
+                int worst = INT_MAX;
+                for (int p = 0; p < 7 && worst > V[i]; p++) {
+                    size_t q = i * 7 + p; int best = fb[q] >= 0 ? 1 + fb[q] : 0;
+                    for (uint32_t e = off[q]; e < off[q] + cnt[q]; e++) best = max(best, 1 + (int)V[succ[e]]);
+                    worst = min(worst, best);
+                }
+                if (worst > V[i]) { V[i] = (int16_t)min(worst, 30000); ch++; }
+            }
+            changed += ch;
+        });
+        for (auto& x : th) x.join();
+        printf("  sweep %d: V(empty) = %d, %ld states improved  [%.1fs]\n", it, V[0], changed.load(), el()); fflush(stdout);
+        if (!changed) break;
+        if (V[0] >= 30000) { printf("  value unbounded: player survives forever in this game?!\n"); break; }
+    }
+    printf("HOLE-FREE LOWER BOUND: every sequence of %d pieces is survivable (shortest kill >= %d)\n", V[0], V[0] + 1);
+    return V[0];
+}
+
 static int cmdLB(int maxR, double secs, int threads) {
     auto t0 = chrono::steady_clock::now();
     Board empty;
@@ -586,6 +676,7 @@ int main(int argc, char** argv) {
     if (cmd == "min") { if (getenv("WITNESSES")) WIT = atoi(getenv("WITNESSES")); return cmdMin(argc > 5 ? atoi(argv[5]) : 60, argc > 6 ? atoi(argv[6]) : min(hw, 5)) < 0; }
     if (getenv("SKY_BUDGET")) SKY_BUDGET = atol(getenv("SKY_BUDGET"));
     if (cmd == "sky") return cmdSky(argc > 5 ? atoi(argv[5]) : 60, argc > 6 ? atof(argv[6]) : 600);
+    if (cmd == "hf") return cmdHF(atoi(argv[5]), argc > 6 ? atoi(argv[6]) : min(hw, 4)) < 0;
     if (cmd == "band") return cmdBand(atoi(argv[5]), argc > 6 ? atoi(argv[6]) : min(hw, 4)) < 0;
     if (cmd == "cycle") return cmdCycle(argv[5]);
     fprintf(stderr, "unknown command\n"); return 2;

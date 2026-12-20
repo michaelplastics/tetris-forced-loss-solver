@@ -81,6 +81,11 @@ The naive version ("A and B are each survivable, so AB is") is false: surviving 
 - **Why the lower bound is stuck near 40:** any argument that ignores line clears can never prove more than 50, because 200 cells hold at most 50 pieces. Getting meaningfully past 40 needs a proof that *uses* line clears against every adversary reply, and that search is exponential (each extra piece costs 50 to 100 times more).
 - **Upper bound:** proving a kill on 10x20 needs every board the player could reach. For alternating S/Z in the drop model, that set ran past 9 GB in under 10 pieces. A sound shortcut is to fill every covered hole (this only helps the player), but that relaxation is so generous the player probably never dies, so it can't prove kills. Shortening 435 realistically means reproducing Gehnen et al.'s padding, bifurcation and clearing structure and searching inside it, rather than brute force.
 
+## Hole-free skyline game with line clears (`hf`)
+Restrict the player to hard drops that leave no hole. Column heights are then the whole state, and line clears are exact: subtract the minimum height. The game is solved exactly for every reachable state up to a band height, with the skyline certificate as fallback. It is sound in every mode.
+- Band 2: 19,967 states. Band 3: 478,694. Band 4: 4.36 million (2.6 min to build). **All give 40.**
+- Why: S and Z have **no hole-free placement on a flat surface**, so the adversary's first S forces the player out of the hole-free game. Only 2.5 to 7% of all drops are hole-free. Any clear-aware certificate has to allow holes.
+
 ## Mid-size wells with v2
 v2 reproduces every v1 result. 6x5 and 8x4 still stop at "no kill up to length 10" within about 12 minutes. The certificates help 10x20 a lot, but they barely help short wells, where the cost is in exact frontiers.
 
