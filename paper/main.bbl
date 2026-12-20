@@ -86,8 +86,9 @@ Heule, M.J.H., Kullmann, O., Marek, V.W.: Solving and verifying the {B}oolean
 \bibitem{OnePiece2026}
 {MIT Hardness Group}, Brunner, J., Demaine, E.D., Hendrickson, D., Li, J.:
   {T}etris is hard with just one piece type. In: 13th International Conference
-  on Fun with Algorithms (FUN 2026). LIPIcs, vol.~366. Schloss Dagstuhl --
-  Leibniz-Zentrum f{\"u}r Informatik (2026), article 32; also arXiv:2603.09958
+  on Fun with Algorithms (FUN 2026). LIPIcs, vol.~366, pp. 32:1--32:22. Schloss
+  Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik (2026).
+  \doi{10.4230/LIPIcs.FUN.2026.32}, also arXiv:2603.09958
 
 \bibitem{FewPieces2024}
 {MIT Hardness Group}, Demaine, E.D., Hall, H., Li, J.: {T}etris with few piece
@@ -110,7 +111,7 @@ Heule, M.J.H., Kullmann, O., Marek, V.W.: Solving and verifying the {B}oolean
 \bibitem{Racke2002}
 R{\"a}cke, H., Sohler, C., Westermann, M.: Online scheduling for sorting
   buffers. In: Algorithms -- ESA 2002. LNCS, vol.~2461, pp. 820--832. Springer
-  (2002). \doi{10.1007/3-540-45749-6_70}
+  (2002). \doi{10.1007/3-540-45749-6_71}
 
 \bibitem{Schaeffer2007}
 Schaeffer, J., Burch, N., Bj{\"o}rnsson, Y., Kishimoto, A., M{\"u}ller, M.,
