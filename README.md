@@ -14,7 +14,7 @@ The write-up is in [`paper/`](paper/) (LaTeX source and PDF): *The 435-Piece Tet
 |---|---|---|
 | The 435-piece S/Z sequence of Gehnen and Venier is **survivable** | Proven: explicit line, replayed by two independent simulators | [`verify/`](verify/) |
 | The gap is in the last two iterations: from the 8-wave board, a flat S followed by lane-straddling upright pieces escapes. The kill threshold is not monotone: S^k Z^5 kills for k = 16, 17, 21-23 and 25-40, but survives for k <= 15, 18-20 and 24 | Exhaustive | [`docs/research-notes.md`](docs/research-notes.md#the-published-435-piece-sequence-can-be-survived) |
-| **436 pieces** (ending Z^6 instead of Z^5) is a forced loss, **conditional** on the first 7 blocks (355 pieces) forcing the paper's 7-wave board | The last 51 pieces are checked exhaustively from the 7-wave board; the first 355 rest on the paper's argument | same |
+| **436 pieces** (ending Z^6 instead of Z^5) is a forced loss, **conditional** on the first 7 blocks (385 pieces) forcing the paper's 7-wave board | The last 51 pieces are checked exhaustively from the 7-wave board; the first 385 rest on the paper's argument | same |
 | **Lower bound 40:** no sequence of 39 or fewer pieces forces a loss, even if the adversary picks each piece after seeing the board | Proven (skyline-lane certificate plus search) | [`solver/doom2.cpp`](solver/doom2.cpp) |
 | From the 8-wave board, 1,566,504 distinct lines survive the last 20 pieces; from the 7-wave board, about 3.6 x 10^40 survive the last 50 | Exact count | [`count435/`](count435/) |
 | Beam searches from the empty well and from the 6-wave board always die at piece 436 | Evidence only, not proof | [`count435/`](count435/) |

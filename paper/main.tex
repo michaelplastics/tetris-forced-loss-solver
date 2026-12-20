@@ -55,7 +55,7 @@ Bounds on Forced-Loss Sequences\\ and Forever-Survival Under the 7-Bag}
 
 \author{Michael \textsc{Sha}}
 \authorrunning{M. Sha}
-\institute{Massachusetts Institute of Technology, Cambridge, MA 02451, USA\\ \email{msha@mit.edu}}
+\institute{Massachusetts Institute of Technology, Cambridge, MA 02139, USA\\ \email{msha@mit.edu}}
 
 \maketitle
 
@@ -71,7 +71,7 @@ the last two iterations of the construction, where a flat $\S$ followed by
 lane-straddling pieces escapes; the kill threshold is not even monotone in
 the block length. One extra piece restores the kill from the 7-wave board,
 so a 436-piece sequence is a forced loss \emph{conditional} on the first
-355 pieces behaving as intended. We also prove a lower bound of 40, valid
+385 pieces behaving as intended. We also prove a lower bound of 40, valid
 even against an adaptive adversary; give exact minima in small wells; and
 independently check a public certificate that 7-bag Tetris can be survived
 forever with hold and no previews, repairing its opening. Finally we
@@ -130,7 +130,7 @@ to strongest:
 \begin{description}[leftmargin=1em,itemsep=0pt,topsep=2pt]
 \item[\textsf{drop}:] choose a rotation and a column, then hard-drop. This is
   exactly the model of~\cite{GehnenVenier2024}: ``the player cannot
-  manipulate the piece while it falls'', and a placement that would fill a
+  manipulate the piece while it is falling'', and a placement that would fill a
   cell outside the board loses.
 \item[\textsf{reach}:] any resting position reachable from above by
   left/right/down/rotate moves (no wall kicks).
@@ -353,7 +353,7 @@ length (for instance a binary search on $a_i$) is unsound here.
 
 \begin{corollary}[Conditional 436-piece kill]\label{cor:436}
 Let $\sigGV^{+}=\sigGV\,\Z$ (436 pieces). If every surviving line of the
-first 355 pieces of $\sigGV$ ends on $\pad{7}$, then $\sigGV^{+}$ is a
+first 385 pieces of $\sigGV$ ends on $\pad{7}$, then $\sigGV^{+}$ is a
 forced loss on $10\times20$. Unconditionally, the last 51 pieces of
 $\sigGV^{+}$ are a forced loss from $\pad{7}$; and from $\pad{8}$ both
 $\S^{15}\Z^{6}$ and $\S^{16}\Z^{5}$ are forced losses, so either one-piece
@@ -567,7 +567,7 @@ $10\times20$ game, from $\pad{6}$ to $\pad{7}$.
 The shortest forced-loss sequence for standard Tetris is at least 40 pieces
 long, and the 435-piece sequence that was believed to be an upper bound can
 be survived. One extra piece very likely repairs it, but proving that needs
-an exhaustive certificate for the first 355 pieces that is beyond current
+an exhaustive certificate for the first 385 pieces that is beyond current
 memory budgets. Open problems: (i) verify, or refute, the 436-piece kill;
 (ii) find any machine-verified forced-loss sequence for $10\times20$;
 (iii) raise the lower bound past 50 with a clear-aware certificate; (iv)
