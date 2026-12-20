@@ -15,6 +15,9 @@
 //   min    W H MODE [MAXLEN] [THREADS]
 //                                  exact shortest fixed kill sequence (small/mid wells)
 //   cycle  W H MODE PATTERN        repeat PATTERN: loss, or proven survivable forever
+//   band   W H MODE h [THREADS]    exact adaptive game on all boards of height <= h,
+//                                  certificate at the band edge: sound lower bound
+//   sky    W H MODE [MAXR] [SECS]  full-width skyline (no-clear) game search
 //
 // Build (Linux):        g++ -O3 -march=native -std=c++17 -pthread -o doom2 doom2.cpp
 // Build (Apple silicon): clang++ -O3 -mcpu=native -std=c++17 -o doom2 doom2.cpp
@@ -358,6 +361,71 @@ static int cmdSky(int maxR, double secs) {
     return 0;
 }
 
+// ---------------- band game: exact retrograde analysis on low boards ----------------
+// F = every board of height <= h reachable from empty while staying that low.
+// Inside F we solve the adaptive game EXACTLY (value iteration); a placement that
+// leaves F is scored by its certificate 1 + cap2(t). Restricting the player to
+// these options can only lower the value, so V(empty) is a sound lower bound on
+// the shortest kill (adaptive, hence also fixed). Uses hard drops only, so it is
+// valid for drop, reach and any.
+static uint64_t packLow(const Board& b, int h) { uint64_t k = 0; for (int y = 0; y < h; y++) k |= (uint64_t)b.r[y] << (y * W); return k; }
+static Board unpackLow(uint64_t k, int h) { Board b; for (int y = 0; y < h; y++) b.r[y] = (k >> (y * W)) & FULL; return b; }
+static int cmdBand(int h, int threads) {
+    if (W * h > 64) { fprintf(stderr, "need W*h <= 64\n"); return 2; }
+    auto t0 = chrono::steady_clock::now();
+    auto el = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
+    Mode saved = mode; mode = DROP;
+    vector<uint64_t> states{0}; unordered_map<uint64_t, uint32_t> id{{0, 0}};
+    // per state & piece: offset into succ array, count, best exit value
+    vector<uint32_t> off, cnt; vector<int16_t> exitv; vector<uint32_t> succ;
+    vector<Board> pl;
+    for (size_t i = 0; i < states.size(); i++) {
+        Board b = unpackLow(states[i], h);
+        for (int p = 0; p < 7; p++) {
+            placements(b, p, pl);
+            off.push_back(succ.size()); int ex = -1; uint32_t c = 0;
+            for (auto& t : pl) {
+                if (maxH(t) <= h) {
+                    uint64_t k = packLow(t, h);
+                    auto it = id.find(k); uint32_t j;
+                    if (it == id.end()) { j = states.size(); id[k] = j; states.push_back(k); } else j = it->second;
+                    succ.push_back(j); c++;
+                } else ex = max(ex, cap2(t));
+            }
+            cnt.push_back(c); exitv.push_back(ex);
+        }
+        if ((i & 0xFFFFF) == 0xFFFFF) { fprintf(stderr, "  %zu/%zu states expanded [%.0fs]\n", i + 1, states.size(), el()); }
+    }
+    size_t N = states.size();
+    printf("band h=%d: %zu boards, %zu edges  [%.1fs]\n", h, N, succ.size(), el()); fflush(stdout);
+    id.clear();
+    vector<int16_t> V(N, 0), NV(N);
+    for (int it = 1;; it++) {
+        atomic<bool> changed{false};
+        vector<thread> th;
+        for (int t = 0; t < threads; t++) th.emplace_back([&, t] {
+            for (size_t i = t; i < N; i += threads) {
+                int worst = INT_MAX;
+                for (int p = 0; p < 7; p++) {
+                    size_t q = i * 7 + p; int best = exitv[q] >= 0 ? 1 + exitv[q] : 0;
+                    for (uint32_t e = off[q]; e < off[q] + cnt[q]; e++) best = max(best, 1 + (int)V[succ[e]]);
+                    worst = min(worst, best);
+                }
+                worst = min(worst, 30000);
+                NV[i] = worst; if (worst != V[i]) changed = true;
+            }
+        });
+        for (auto& x : th) x.join();
+        swap(V, NV);
+        if (it % 5 == 0 || !changed) { printf("  iteration %d: V(empty) = %d  [%.1fs]\n", it, V[0], el()); fflush(stdout); }
+        if (!changed) break;
+        if (V[0] >= 30000) { printf("  unbounded?\n"); break; }
+    }
+    printf("BAND LOWER BOUND: every sequence of %d pieces is survivable (shortest kill >= %d)\n", V[0], V[0] + 1);
+    mode = saved;
+    return V[0];
+}
+
 static int cmdLB(int maxR, double secs, int threads) {
     auto t0 = chrono::steady_clock::now();
     Board empty;
@@ -518,6 +586,7 @@ int main(int argc, char** argv) {
     if (cmd == "min") { if (getenv("WITNESSES")) WIT = atoi(getenv("WITNESSES")); return cmdMin(argc > 5 ? atoi(argv[5]) : 60, argc > 6 ? atoi(argv[6]) : min(hw, 5)) < 0; }
     if (getenv("SKY_BUDGET")) SKY_BUDGET = atol(getenv("SKY_BUDGET"));
     if (cmd == "sky") return cmdSky(argc > 5 ? atoi(argv[5]) : 60, argc > 6 ? atof(argv[6]) : 600);
+    if (cmd == "band") return cmdBand(atoi(argv[5]), argc > 6 ? atoi(argv[6]) : min(hw, 4)) < 0;
     if (cmd == "cycle") return cmdCycle(argv[5]);
     fprintf(stderr, "unknown command\n"); return 2;
 }

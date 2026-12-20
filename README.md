@@ -63,7 +63,7 @@ python3 xcheck.py 4 5 all 6              # independent brute force cross-check
 ## Headline for the standard 10x20 well
 **The shortest forced-loss sequence has length between 40 and 435.**
 - **Upper bound 435:** Gehnen et al., *Tetris Is Not Competitive* (FUN 2024, Thm 14), give an explicit 435-piece S/Z sequence that forces any offline player to lose on an empty 10x20 board. Their player rotates and shifts and then drops, which is the `drop` model here. That replaced Burgiel's earlier 69,600. Their paper says 435 is not claimed minimal.
-- **Lower bound 40 (this solver, sound in all three modes):** no sequence of 39 or fewer pieces can force a loss, even if the adversary picks each piece after seeing the board. Proof: an exact "skyline lane" certificate gives 38, and the search adds the rest. `./doom2 lb 10 20 drop` reproduces it in under a second.
+- **Lower bound 40 (this solver, sound in all three modes):** no sequence of 39 or fewer pieces can force a loss, even if the adversary picks each piece after seeing the board. Proof: an exact "skyline lane" certificate gives 38, and the search adds the rest. `./doom2 lb 10 20 drop` reproduces it in under a second. `./doom2 band 10 20 drop 3` confirms it by a second, independent route.
 - **Pushing past 40 is exponential.** Proving 40 itself (that is, a bound of 41) did not finish in about 30 minutes on 2 cores. Each extra piece costs roughly 50 to 100 times more search. The reason is structural: to beat the no-line-clear ceiling, the proof has to find real line-clearing strategies against every adversary reply.
 
 ## How Michael's "combinations" idea becomes sound pruning
@@ -75,6 +75,11 @@ The naive version ("A and B are each survivable, so AB is") is false: surviving 
 4. **Adaptive bound for fixed sequences (sound).** A fixed sequence is a special case of an adversary who adapts. So if some board in the frontier can't be killed adaptively within the remaining pieces, the whole branch is cut.
 5. **Failed-frontier memo (sound up to 64-bit hash collisions).** These have negligible odds, and the small cases are cross-checked.
 6. **Not used, because they are unsound:** beam search, or "this board looks worse than that one". Beam search (`witness`) is only ever used to *prove survival* by exhibiting a line. It is never used to claim a kill.
+
+## Attempts to narrow 40 to 435 (round 2)
+- **Exact game on every low board (`band`):** this solves the adaptive game exactly on every reachable board of height <= h, and uses the skyline certificate wherever play leaves that band. It is sound. h = 2 and h = 3 both give 40 again. The adversary can push the stack out of a low band within a few pieces, and from there the no-clear certificate is what limits the bound. h = 4 was too many boards to enumerate in 9 GB.
+- **Why the lower bound is stuck near 40:** any argument that ignores line clears can never prove more than 50, because 200 cells hold at most 50 pieces. Getting meaningfully past 40 needs a proof that *uses* line clears against every adversary reply, and that search is exponential (each extra piece costs 50 to 100 times more).
+- **Upper bound:** proving a kill on 10x20 needs every board the player could reach. For alternating S/Z in the drop model, that set ran past 9 GB in under 10 pieces. A sound shortcut is to fill every covered hole (this only helps the player), but that relaxation is so generous the player probably never dies, so it can't prove kills. Shortening 435 realistically means reproducing Gehnen et al.'s padding, bifurcation and clearing structure and searching inside it, rather than brute force.
 
 ## Mid-size wells with v2
 v2 reproduces every v1 result. 6x5 and 8x4 still stop at "no kill up to length 10" within about 12 minutes. The certificates help 10x20 a lot, but they barely help short wells, where the cost is in exact frontiers.
