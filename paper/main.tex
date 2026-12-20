@@ -42,40 +42,35 @@
 
 \begin{document}
 
-\title{The 435-Piece Tetris Kill Is Survivable:\\
-Machine-Checked Bounds on Forced-Loss Sequences\\ and Forever-Survival Under the 7-Bag}
-\titlerunning{The 435-Piece Tetris Kill Is Survivable}
+\title{The 435-Piece Tetris Killer is Survivable:\\
+Bounds on Forced-Loss Sequences\\ and Forever-Survival Under the 7-Bag}
+\titlerunning{The 435-Piece Tetris Killer is Survivable}
 
-% TODO(Michael): full name, ORCID, affiliation and contact e-mail.
-\author{Michael \textsc{[Surname]}}
-\authorrunning{M. [Surname]}
-\institute{[Affiliation], [City], [Country]\\ \email{[e-mail]}}
+\author{Michael \textsc{Sha}}
+\authorrunning{M. Sha}
+\institute{Massachusetts Institute of Technology, Cambridge, MA 02451, USA\\ \email{msha@mit.edu}}
 
 \maketitle
 
 \begin{abstract}
-A \emph{forced-loss sequence} for Tetris is a fixed sequence of pieces that
-makes every player lose, even one who knows the whole sequence in advance.
-Gehnen and Venier (FUN~2024) gave a 435-piece sequence of $\S$ and $\Z$
-pieces and proved that it forces a loss on the standard $10\times 20$ board,
-improving Burgiel's 1997 bound of 69{,}600. We re-examine this and related
-claims with exact, exhaustive solvers and independent checkers. Our main
-finding is that the 435-piece sequence is \emph{survivable} in the paper's
-own rules: we exhibit an explicit placement of all 435 pieces that never
-tops out, checked by two independent simulators. The gap is in the last two
-iterations of the construction: a player who mixes a flat $\S$ with upright
-pieces straddling lanes escapes, and the kill threshold is not even
-monotone in the block length. Appending one more piece restores the kill
-from the 7-wave board onward, so a 436-piece sequence is a forced loss
-\emph{conditional} on the first 355 pieces behaving as intended. We
-also prove the first non-trivial lower bound we are aware of, 40, valid even against
-an adaptive adversary, via a sound ``skyline'' relaxation; give exact
-minimum lengths in small wells; and independently check a recent public
-certificate that the 7-bag randomizer can be survived forever with hold and
-no previews, closing a gap in its opening. We then abstract the findings:
-forced-loss claims are coNP-type statements whose proofs need exhaustive
-certificates, and the hold/preview trade-off is an instance of buffering
-versus lookahead in online algorithms.
+A \emph{forced-loss sequence} for Tetris is a fixed piece sequence that
+makes every player lose, even one who knows it in advance. Gehnen and
+Venier (FUN~2024) gave a 435-piece $\S$/$\Z$ sequence claimed to force a
+loss on the standard $10\times 20$ board, improving Burgiel's 1997 bound of
+69{,}600. Using exact exhaustive solvers and independent checkers, we show
+that this sequence is \emph{survivable} in the paper's own rules: we exhibit
+an explicit placement of all 435 pieces that never tops out. The gap lies in
+the last two iterations of the construction, where a flat $\S$ followed by
+lane-straddling pieces escapes; the kill threshold is not even monotone in
+the block length. One extra piece restores the kill from the 7-wave board,
+so a 436-piece sequence is a forced loss \emph{conditional} on the first
+355 pieces behaving as intended. We also prove a lower bound of 40, valid
+even against an adaptive adversary; give exact minima in small wells; and
+independently check a public certificate that 7-bag Tetris can be survived
+forever with hold and no previews, repairing its opening. Finally we
+abstract the findings: forced-loss claims are coNP-type statements that
+need exhaustive certificates, and hold versus previews is an instance of
+buffering versus lookahead in online algorithms.
 \keywords{Tetris \and forced loss \and adversarial sequences \and
 exhaustive search \and proof certificates \and online algorithms}
 \end{abstract}
@@ -100,29 +95,18 @@ how this changes with previews, hold and the modern 7-bag randomizer, has
 remained open.
 
 This paper reports what exhaustive computation says about these questions.
-Our contributions are:
-\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item \textbf{The 435-piece kill fails} (Sect.~\ref{sec:435}). We give an
-  explicit survival line for $\sigGV$ in the original model, and locate the
-  failure: iterations 8 and 9 of the construction do not force the intended
-  board. The kill threshold from the 8-wave board is \emph{non-monotone} in
-  the block length. One extra piece repairs the kill from the 7-wave board.
-\item \textbf{A lower bound of 40} on the length of any forced-loss
-  sequence for $10\times 20$, valid even against an adaptive adversary
-  (Sect.~\ref{sec:lb}), together with a structural ceiling showing why
-  clear-agnostic arguments cannot go beyond 50.
-\item \textbf{Exact minima in small wells} (Sect.~\ref{sec:small}),
-  including the gap between fixed and adaptive adversaries.
-\item \textbf{Bags, hold and previews} (Sect.~\ref{sec:bag}): exact
-  minimum preview counts in small wells, and an independent check of a
-  public certificate~\cite{TetrisKiller} that 7-bag Tetris can be survived
-  forever on $10\times20$ with hold and zero previews, with a repaired
-  opening under strict guideline rules.
-\item A \textbf{cross-examination} of the literature
-  (Sect.~\ref{sec:lit}) and an \textbf{abstraction} of the findings to
-  online algorithms, safety games and the verification of computer-assisted
-  proofs (Sect.~\ref{sec:impl}).
-\end{enumerate}
+Our main contribution is that \textbf{the 435-piece kill fails}
+(Sect.~\ref{sec:435}): we give an explicit survival line, locate the failure
+in iterations 8 and 9 of the construction, show that the kill threshold is
+\emph{non-monotone} in the block length, and show that one extra piece
+repairs the kill from the 7-wave board. We also prove \textbf{a lower bound
+of 40}, valid against adaptive adversaries (Sect.~\ref{sec:lb}); compute
+\textbf{exact minima in small wells} (Sect.~\ref{sec:small}); study
+\textbf{bags, hold and previews}, including an independent check of a public
+certificate~\cite{TetrisKiller} for surviving the 7-bag forever with hold
+and no previews (Sect.~\ref{sec:bag}); \textbf{cross-examine} the
+literature (Sect.~\ref{sec:lit}); and \textbf{abstract} the findings to
+online algorithms, safety games and proof verification (Sect.~\ref{sec:impl}).
 All code, data and checkers are public at\\ \repo.
 
 % ===========================================================================
@@ -266,11 +250,9 @@ adversary, even one who sees the board, can force a loss with 39 or fewer
 pieces.
 \end{theorem}
 
-Two further, independent routes give the same number: solving the adaptive
-game exactly on every reachable board of height $\le 3$ with the skyline
-certificate at the band edge, and a \emph{hole-free} skyline game that
-handles line clears exactly but restricts the player to hole-free drops
-(up to 4.36 million states). Neither gets past 40, for structural reasons:
+Two independent routes (an exact game on all boards of height $\le3$, and a
+hole-free skyline game with exact line clears, 4.36 million states) also
+stop at 40, for structural reasons:
 
 \begin{observation}[Clear-agnostic ceiling]
 Any argument that ignores line clears cannot prove a bound above 50, since
@@ -280,9 +262,7 @@ surface, so the adversary's first $\S$ ends the hole-free game.
 \end{observation}
 
 Proving 41 did not finish in 10 minutes on 4 cores; each extra piece costs
-roughly 50--100 times more search. Closing the gap between 40 and the upper
-bound (Sect.~\ref{sec:435}) requires certificates that use line clears
-against every adversary reply.
+roughly 50--100 times more search.
 
 % ===========================================================================
 \section{The 435-Piece Sequence Revisited}\label{sec:435}
@@ -310,7 +290,7 @@ iteration $i$ is exactly $\pad{i}$ for $i\le 8$. From $\pad{8}$ an
 exhaustive frontier search over the remaining $\S^{15}\Z^5$ leaves 11
 distinct boards alive after piece 435. One such line plays a \emph{flat}
 $\S$ first and then upright pieces that straddle lane boundaries
-(Fig.~\ref{fig:line}; the full move list is in Appendix~\ref{app:moves}).
+(Fig.~\ref{fig:line}; the full move list is \ifacgversion in the repository\else in Appendix~\ref{app:moves}\fi).
 The complete 435-move line is stored in the repository and replayed from the
 empty well by a separate simulator; it clears 163 lines and never places a
 cell above row 20. A second, independent solver reproduces the frontier
@@ -551,11 +531,10 @@ in the spirit of adversarial queueing theory~\cite{Borodin2001}, and in
 contrast with the unconstrained setting of competitive
 analysis~\cite{BorodinElYaniv1998}.
 
-\textbf{4. Oblivious versus adaptive adversaries.} The fixed-versus-adaptive
-gap in Table~\ref{tab:small} (12 versus 8 on $4\times7$) is a concrete,
-exactly measured instance of the classical distinction between oblivious and
-adaptive adversaries in online algorithms~\cite{BenDavid1994}. Small Tetris
-wells may be a useful benchmark family for that distinction.
+\textbf{4. Oblivious versus adaptive adversaries.} The gap in
+Table~\ref{tab:small} (12 versus 8 on $4\times7$) is an exactly measured
+instance of this classical distinction~\cite{BenDavid1994}; small wells may
+be a useful benchmark family for it.
 
 \textbf{5. Randomizer design decides whether a game must end.} With a
 memoryless generator every sufficiently long game ends with probability one,
@@ -565,11 +544,10 @@ any ``stack until you fail'' game, the randomizer is not cosmetic: it decides
 whether skill can, in principle, make the game infinite.
 
 \paragraph{Methodology.} Sound relaxations in the style of abstract
-interpretation~\cite{CousotCousot1977} (Lemma~\ref{lem:sky}) give cheap
-lower bounds; exact frontiers settle endgames; and greatest-fixed-point
-regions~\cite{Thomas1995} certify infinite survival. The middle of the
-$10\times20$ game, from $\pad{6}$ to $\pad{7}$, is where all three
-currently fail, and it is where the main open problem sits.
+interpretation~\cite{CousotCousot1977} give lower bounds, exact frontiers
+settle endgames, and greatest fixed points~\cite{Thomas1995} certify
+infinite survival. All three currently fail in the middle of the
+$10\times20$ game, from $\pad{6}$ to $\pad{7}$.
 
 % ===========================================================================
 \section{Conclusion}
@@ -585,9 +563,8 @@ memory budgets. Open problems: (i) verify, or refute, the 436-piece kill;
 determine the minimum number of previews needed to survive the 7-bag
 forever \emph{without} hold.
 
-\paragraph{Reproducibility.} Every result above can be reproduced with
-the commands in Appendix~\ref{app:repro} (arXiv version) and the repository
-README. The surviving 435-piece line is \texttt{verify/line435.json}.
+Every result above can be reproduced with the commands in the repository
+README; the surviving 435-piece line is \texttt{verify/line435.json}.
 
 \begin{credits}
 \subsubsection{\ackname}
@@ -631,36 +608,6 @@ are numbered $0$--$9$ from the left and give the leftmost column of the piece.
 \end{tabular}
 \end{center}
 
-% ===========================================================================
-\section{Reproducing the Results}\label{app:repro}
-% ===========================================================================
-All commands run from the repository root; build with
-\texttt{g++ -O2 -std=c++17} (or \texttt{clang++ -O3 -mcpu=native}).
-\begin{center}
-\small
-\begin{tabular}{p{4.2cm}p{7.6cm}}
-\toprule
-Result & Command\\
-\midrule
-Thm.~\ref{thm:435} (435 survivable) & \texttt{python3 verify/sim435.py}\\
-Prop.~\ref{prop:checks}(a) & \texttt{BOARD=\$(python3 verify/waves.py 9) ./doom2 check 10 20 drop ZZZZZ}\\
-Prop.~\ref{prop:checks}(b), $k=24$ & \texttt{BOARD=\$(python3 verify/waves.py 8) ./doom2 check 10 20 drop} $\S^{24}\Z^5$\\
-Thm.~\ref{thm:lb} (bound 40) & \texttt{./doom2 lb 10 20 drop}\\
-Table~\ref{tab:small} & \texttt{./tetris\_doom min2 4 6 any}; \texttt{python3 xcheck.py 4 5 all 6}\\
-Line counts & \texttt{./count435 0 415 8}; \texttt{./count435 0 355 7} (count435/)\\
-Prop.~\ref{prop:previews} & \texttt{bag/preview2 4 4 2 hold}, \texttt{bag/preview2 4 5 1 hold}\\
-Thm.~\ref{thm:bag} & \texttt{BOOK=book\_harddrop\_strict.txt ./toc2check strategy\_harddrop.toc2 1}\\
-Fig.~\ref{fig:line} & \texttt{python3 paper/figures/make\_boards.py}\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Running times on a 4-core cloud machine: the 435 replay takes about a minute;
-each $\pad{8}$ check a few seconds; the lower bound run, 10 minutes (it proves
-40 and then times out trying 41); the $7$-wave line count about 8 minutes.
-The $4\times5$ hold, 1-preview case exceeds the memory of that machine
-(its position table fills at about 94 million states) and was obtained on
-a machine with more memory.
 \fi
 
 \end{document}

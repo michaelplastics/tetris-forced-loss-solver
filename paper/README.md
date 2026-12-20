@@ -11,13 +11,12 @@ including references, single-blind).
    `llncs.cls` and `splncs04.bst` are built into Overleaf's TeX Live.
 
 ## Two versions from one source
-- `\acgversionfalse` (default, line 10 of `main.tex`): arXiv version, 13 pages,
-  with an appendix (escape-line move list, reproduction commands).
-- `\acgversiontrue`: ACG submission, 12 pages, appendix dropped. `make acg` builds it.
+- `\acgversionfalse` (default, line 10 of `main.tex`): arXiv version, 12 pages,
+  with a short appendix (the escape-line move list). This already fits ACG's 12-page limit.
+- `\acgversiontrue`: 11 pages, appendix dropped. `make acg` builds it.
 
 ## Before submitting
-- Fill in the author block (`TODO(Michael)` near the top of `main.tex`): surname,
-  affiliation, e-mail, optionally ORCID via `\orcidlink{...}`.
+- Author block filled in (Michael Sha, MIT).
 - ACG 2027 deadline: 15 January 2027 (AoE), via EasyChair. Notification 26 Feb 2027.
 - arXiv: `make arxiv` makes `arxiv.tar.gz` (sources + `.bbl`). Suggested category
   cs.DM or cs.GT, cross-list math.CO and cs.AI. arXiv accepts the LNCS layout as is.
