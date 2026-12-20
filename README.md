@@ -134,3 +134,22 @@ BOARD=$(python3 verify/waves.py 8) ./doom2 check 10 20 drop SSSSSSSSSSSSSSSSSSSS
 - Kills found against the greedy player are not real kills. For example, ISOLZJT (one bag) kills the greedy player at 10x4, but the exact check says SURVIVABLE.
 - Mixed-piece frontiers explode: about 37M boards after 6 pieces at 10x6. That is the main obstacle to checking non-S/Z candidates exactly.
 - Non-S/Z kills do exist in small wells. Examples: 4x4 OJTOOJO, and O^k at any odd width.
+
+### Previews needed to survive the 7-bag forever (exact, small wells)
+`bag/preview2.cpp W H k [hold]`: exact survive-forever game.
+- The player sees the current piece plus k previews, with an optional hold.
+- The adversary orders each bag adaptively.
+- The player uses hard drop only.
+- Mirror-reduced, memory-lean.
+
+`bag/bagfixed.py W H n`: searches for a single bag-valid sequence that kills even a player who knows the whole sequence (unlimited preview, no hold).
+
+| Well | no hold | with hold |
+|---|---|---|
+| 4x4 | loses for k = 0..5; SLOTZ kills even with the whole sequence known | k=1 loses, **k=2 survives** |
+| 4x5 | k=0, k=1 lose | k=0 loses, **k=1 survives** |
+| 6x4 | k=0 loses | (too large) |
+
+So, in these wells and this model, the minimum previews needed with hold are exactly 2 for 4x4 and exactly 1 for 4x5.
+Without hold, 4x4 is unwinnable at any preview.
+10x20 is far beyond exact reach. The only known bound there is the Hard Drop 140-block loop: hold plus 3 to 5 previews suffices.
