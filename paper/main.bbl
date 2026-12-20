@@ -96,13 +96,6 @@ Heule, M.J.H., Kullmann, O., Marek, V.W.: Solving and verifying the {B}oolean
   LIPIcs, vol.~291, pp. 24:1--24:18. Schloss Dagstuhl -- Leibniz-Zentrum
   f{\"u}r Informatik (2024). \doi{10.4230/LIPIcs.FUN.2024.24}
 
-\bibitem{TetrisKiller}
-{PabloRaigoza}: tetris-killer: a machine-checked certificate that 7-bag
-  {T}etris can be played forever with all-{T}etris line clears.
-  \url{https://github.com/PabloRaigoza/tetris-killer} (2026), certificates
-  \texttt{strategy.toc2} and \texttt{strategy\_harddrop.toc2}; accessed
-  2026-12-20
-
 \bibitem{Hatetris}
 {qntm}: {HATETRIS}. \url{https://qntm.org/hatetris} (2010), adversarial Tetris
   variant; record attempts documented at
@@ -112,6 +105,13 @@ Heule, M.J.H., Kullmann, O., Marek, V.W.: Solving and verifying the {B}oolean
 R{\"a}cke, H., Sohler, C., Westermann, M.: Online scheduling for sorting
   buffers. In: Algorithms -- ESA 2002. LNCS, vol.~2461, pp. 820--832. Springer
   (2002). \doi{10.1007/3-540-45749-6_71}
+
+\bibitem{TetrisKiller}
+Raigoza, P.: tetris-killer: a machine-checked certificate that 7-bag {T}etris
+  can be played forever with all-{T}etris line clears.
+  \url{https://github.com/PabloRaigoza/tetris-killer} (2026), certificates
+  \texttt{strategy.toc2} and \texttt{strategy\_harddrop.toc2}; accessed
+  2026-12-20
 
 \bibitem{Schaeffer2007}
 Schaeffer, J., Burch, N., Bj{\"o}rnsson, Y., Kishimoto, A., M{\"u}ller, M.,
