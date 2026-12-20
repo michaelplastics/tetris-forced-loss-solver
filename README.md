@@ -126,3 +126,11 @@ Reproduce a step with the main solver:
 BOARD=$(python3 verify/waves.py 8) ./doom2 check 10 20 drop SSSSSSSSSSSSSSSZZZZZ   # survivable
 BOARD=$(python3 verify/waves.py 8) ./doom2 check 10 20 drop SSSSSSSSSSSSSSSSSSSSSZZZZZ   # forced loss
 ```
+
+## Beyond S/Z, and the 7-bag (round 6, exploratory)
+`bag/survive.cpp`: exact survive-forever solver. The adversary adapts and is restricted either to an alphabet or to the 7-bag rule. The player uses the drop model. Set `HOLEFREE=1` to restrict the player to hole-free boards.
+`bag/strat.cpp`: a closure check for a single greedy player. If the closure is finite, that is a survival proof. If not, it prints a kill against that player.
+- The 7-bag adaptive adversary kills 10x2 and 10x3. Taller wells don't fit in memory.
+- Kills found against the greedy player are not real kills. For example, ISOLZJT (one bag) kills the greedy player at 10x4, but the exact check says SURVIVABLE.
+- Mixed-piece frontiers explode: about 37M boards after 6 pieces at 10x6. That is the main obstacle to checking non-S/Z candidates exactly.
+- Non-S/Z kills do exist in small wells. Examples: 4x4 OJTOOJO, and O^k at any odd width.
