@@ -98,3 +98,29 @@ v2 reproduces every v1 result. 6x5 and 8x4 still stop at "no kill up to length 1
 - **HATETRIS solvers** (hallofdreams.org): bit-parallel "waveform" move generation, where all positions at one drop depth sit in a 64-bit word and moves become shifts. They report about 5 µs per move, plus beam search with a learned NNUE-style evaluator (Knewjade). Those are good for finding strong *player* lines (survival witnesses) and better move ordering. They don't help with kill proofs.
 - **Gehnen et al.'s padding, bifurcation and clearing structure:** an exact solver could search *within* their S/Z-only framework to shorten 435. Restricting the adversary to S/Z keeps frontiers far smaller. That is the most promising route to tightening the upper bound.
 - **Demaine et al., "Tetris is Hard, Even to Approximate":** the offline problem is NP-complete, so exponential cost in the general case is expected.
+
+---
+
+# The published 435-piece sequence can be survived
+
+**Finding:** the S/Z sequence of Gehnen et al. (FUN 2024, Theorem 14), S^40 Z^70 S^65 Z^65 S^60 Z^55 S^30 Z^30 S^15 Z^5, is **not** a forced loss on an empty 10x20 well in the paper's own model (choose rotation and column, then hard drop; a cell above row 20 loses; full rows clear). `verify/line435.json` is an explicit placement for all 435 pieces that never tops out.
+
+How it was found and checked (`python3 verify/sim435.py`):
+1. For iterations 1 to 8 the player follows the construction (each piece upright into the lowest lane). After every iteration the board is exactly the padded board with that many waves, as the paper intends.
+2. From that 8-wave board, an exhaustive search of all placements for the remaining S^15 Z^5 finds 11 surviving boards at the end. The paper's argument says none should survive. The surviving line starts with a flat S and then puts upright S pieces across lane boundaries.
+3. The full 435-move line is replayed from an empty well by a separate simple simulator.
+4. `doom2.cpp` independently reaches the same frontier sizes at every step (for example 441, 256 and 11 boards after pieces 433, 434 and 435).
+
+Also machine-checked (exact, exhaustive):
+- Paper's last step (Proposition 13) holds: from the 9-wave padded board, Z^5 kills and Z^4 does not.
+- From the 8-wave board, S^k Z^5 kills for k = 21, 22, 23 and k >= 25, but survives for k <= 20 and k = 24.
+- From the 7-wave board, Z^30 then S^21 Z^5 kills. After Z^30 alone, 21,491 boards survive, so iteration 8 does not force the 8th wave either. The deviating boards just die later.
+- From the 6-wave board the exact frontier exceeds 19 million boards after 8 pieces, so earlier iterations can't be checked this way.
+
+**What this means for the 10x20 range:** 435 is not a valid upper bound as published. Swapping the last two blocks for S^21 Z^5 gives a 441-piece sequence whose last 56 pieces are machine-checked from the 7-wave board, but the first 385 still rely on the paper's iteration argument, which failed for iterations 8 and 9. So the honest status: **lower bound 40 (proven here); no machine-verified upper bound yet.** Burgiel's older 69,600 bound uses a different argument and was not checked here.
+
+Reproduce a step with the main solver:
+```
+BOARD=$(python3 verify/waves.py 8) ./doom2 check 10 20 drop SSSSSSSSSSSSSSSZZZZZ   # survivable
+BOARD=$(python3 verify/waves.py 8) ./doom2 check 10 20 drop SSSSSSSSSSSSSSSSSSSSSZZZZZ   # forced loss
+```

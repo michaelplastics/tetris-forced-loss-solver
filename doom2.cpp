@@ -564,8 +564,15 @@ static Frontier step(const Frontier& f, int p) {
     sort(o.begin(), o.end()); o.erase(unique(o.begin(), o.end()), o.end());
     return o;
 }
+static Board parseBoard(const char* s) {  // rows top..bottom separated by '/', '#' = filled
+    vector<string> rows; string cur;
+    for (const char* c = s;; c++) { if (*c == '/' || !*c) { if (!cur.empty()) rows.push_back(cur); cur.clear(); if (!*c) break; } else cur += *c; }
+    Board b;
+    for (size_t i = 0; i < rows.size(); i++) { int y = rows.size() - 1 - i; for (int x = 0; x < W && x < (int)rows[i].size(); x++) if (rows[i][x] == '#') b.r[y] |= 1 << x; }
+    return b;
+}
 static int cmdCheck(const string& seq) {
-    Frontier f{Board{}};
+    Frontier f{getenv("BOARD") ? parseBoard(getenv("BOARD")) : Board{}};
     for (size_t k = 0; k < seq.size(); k++) {
         int p = pidx(seq[k]); f = step(f, p);
         printf("after %3zu (%c): %zu boards\n", k + 1, PN[p], f.size()); fflush(stdout);
@@ -592,6 +599,7 @@ static int cmdWitness(const string& seq, int beam) {
 // all player boards, pruned by (1) lemma memo from the adaptive search, (2) the
 // lane certificate, (3) a failed-frontier memo. Root pieces run in parallel.
 static int WIT = 6;
+static bool allowed[7] = {1,1,1,1,1,1,1};  // adversary alphabet for min (env PIECES)
 struct MinSearch {
     Solver S; unordered_map<uint64_t, int> fail;
     static uint64_t fh(const Frontier& f) {
@@ -612,7 +620,7 @@ struct MinSearch {
         if (it != fail.end() && it->second >= rem) return false;
         if (prune(f, rem)) { fail[h] = max(fail[h], rem); return false; }
         vector<pair<size_t,int>> kids; Frontier fs[7];
-        for (int p = 0; p < 7; p++) { fs[p] = step(f, p); if (fs[p].empty()) { path += PN[p]; return true; } kids.push_back({fs[p].size(), p}); }
+        for (int p = 0; p < 7; p++) { if (!allowed[p]) continue; fs[p] = step(f, p); if (fs[p].empty()) { path += PN[p]; return true; } kids.push_back({fs[p].size(), p}); }
         sort(kids.begin(), kids.end());
         for (auto [sz, p] : kids) { path += PN[p]; if (dfs(fs[p], rem - 1)) return true; path.pop_back(); }
         fail[h] = max(fail[h], rem); return false;
@@ -622,9 +630,14 @@ static int cmdMin(int maxLen, int threads) {
     auto t0 = chrono::steady_clock::now();
     auto el = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
     int L = 1;
-    { Solver S; S.deadline = chrono::steady_clock::time_point::max(); while (S.killIn(Board{}, L) == 0) L++; }
+    Board st0 = getenv("BOARD") ? parseBoard(getenv("BOARD")) : Board{};
+    { Solver S; S.deadline = chrono::steady_clock::time_point::max(); while (S.killIn(st0, L) == 0) L++; }
     printf("adaptive adversary optimum (lower bound): %d  [%.1fs]\n", L, el());
-    vector<int> roots = {0, 1, 2, 3, 5};
+    Board start = getenv("BOARD") ? parseBoard(getenv("BOARD")) : Board{};
+    vector<int> roots;
+    // mirror symmetry (skip Z and L as first piece) is only valid from the empty board
+    if (!getenv("BOARD")) for (int p : {0, 1, 2, 3, 5}) if (allowed[p]) roots.push_back(p);
+    if (roots.empty()) for (int p = 0; p < 7; p++) if (allowed[p]) roots.push_back(p);
     vector<MinSearch> ms(threads);
     for (; L <= maxLen; L++) {
         atomic<int> next{0}; atomic<bool> found{false}; string ans; mutex mu;
@@ -633,7 +646,7 @@ static int cmdMin(int maxLen, int threads) {
             MinSearch& M = ms[t]; M.S.deadline = chrono::steady_clock::time_point::max();
             int i;
             while ((i = next++) < (int)roots.size() && !found) {
-                Frontier f = step(Frontier{Board{}}, roots[i]);
+                Frontier f = step(Frontier{start}, roots[i]);
                 M.path = string(1, PN[roots[i]]);
                 if (f.empty() || M.dfs(f, L - 1)) { lock_guard<mutex> g(mu); if (!found) { found = true; ans = M.path; } }
             }
@@ -673,6 +686,7 @@ int main(int argc, char** argv) {
     if (cmd == "check") return cmdCheck(argv[5]);
     if (cmd == "witness") return cmdWitness(argv[5], argc > 6 ? atoi(argv[6]) : 1000);
     if (cmd == "lb") return cmdLB(argc > 5 ? atoi(argv[5]) : 200, argc > 6 ? atof(argv[6]) : 600, argc > 7 ? atoi(argv[7]) : min(hw, 5)) < 0;
+    if (getenv("PIECES")) { for (int p = 0; p < 7; p++) allowed[p] = strchr(getenv("PIECES"), PN[p]) != nullptr; }
     if (cmd == "min") { if (getenv("WITNESSES")) WIT = atoi(getenv("WITNESSES")); return cmdMin(argc > 5 ? atoi(argv[5]) : 60, argc > 6 ? atoi(argv[6]) : min(hw, 5)) < 0; }
     if (getenv("SKY_BUDGET")) SKY_BUDGET = atol(getenv("SKY_BUDGET"));
     if (cmd == "sky") return cmdSky(argc > 5 ? atoi(argv[5]) : 60, argc > 6 ? atof(argv[6]) : 600);
